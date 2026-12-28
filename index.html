@@ -102,6 +102,7 @@ html::-webkit-scrollbar{width:22px}html::-webkit-scrollbar-track{background:#0f1
 html::-webkit-scrollbar-button:single-button{display:block;height:26px;width:22px}html::-webkit-scrollbar-button:vertical:increment:start,html::-webkit-scrollbar-button:vertical:decrement:end{display:none}
 html::-webkit-scrollbar-button:single-button:vertical:decrement{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9 3L16 13H2Z' fill='white'/%3E%3C/svg%3E") center/10px no-repeat padding-box,linear-gradient(#1b1f47,#1b1f47) padding-box,linear-gradient(135deg,#a45cff,#1f7bff) border-box}
 html::-webkit-scrollbar-button:single-button:vertical:increment{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9 15L2 5H16Z' fill='white'/%3E%3C/svg%3E") center/10px no-repeat padding-box,linear-gradient(#1b1f47,#1b1f47) padding-box,linear-gradient(135deg,#a45cff,#1f7bff) border-box}
+.kb{width:48px;height:40px;flex:none;display:grid;place-items:center;margin:.8rem 0 0 auto;padding:0;animation:none;border:2px solid transparent;border-radius:12px;background:linear-gradient(#1b1f47,#1b1f47) padding-box,linear-gradient(135deg,#a45cff,#1f7bff) border-box;touch-action:manipulation}.kb[aria-pressed=true]{background:linear-gradient(135deg,#8b3dff,#1f6bff) padding-box,linear-gradient(135deg,#a45cff,#1f7bff) border-box}#game .kb{margin:.3rem 0 0;height:auto}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/900.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/900-italic.css">
@@ -641,6 +642,22 @@ function onDouble(t,d){
 }
 $('quit').onclick=()=>{$('game').hidden=true;$('setup').hidden=false};
 $('fnext').onclick=()=>$('fok').onclick();
+if(matchMedia('(pointer: coarse)').matches){
+  const ids=['score','left','avg','co','at','ct','yavg','yco','yat','yct'],btns=[];let on=false;
+  const apply=()=>{ids.forEach(i=>{$(i).readOnly=!on;$(i).setAttribute('inputmode',on?'numeric':'none')});btns.forEach(b=>b.setAttribute('aria-pressed',on))};
+  const make=()=>{
+    const b=document.createElement('button');b.type='button';b.className='kb';b.setAttribute('aria-label','Phone keyboard');
+    b.innerHTML='<svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="#fff"><rect x="1.2" y="1.2" width="25.6" height="17.6" rx="3" stroke-width="2"/><path d="M6 7h1M11 7h1M16 7h1M21 7h1M6 11h1M11 11h1M16 11h1M21 11h1" stroke-width="2.4" stroke-linecap="round"/><path d="M8 15h12" stroke-width="2" stroke-linecap="round"/></svg>';
+    b.onclick=()=>{
+      on=!on;apply();if(document.activeElement)document.activeElement.blur();
+      if(on&&!$('game').hidden&&g){const f=$(g.step?'left':'score');if(!f.disabled)f.focus()}
+    };
+    btns.push(b);return b;
+  };
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:.4rem';$('act').before(row);row.append($('act'),make());
+  $('go').before(make());$('ystart').before(make());
+  apply();
+}
 function sbar(el){
   const w=document.createElement('div'),s=document.createElement('div'),tk=document.createElement('div'),th=document.createElement('div');
   w.className='sw';s.className='sb';tk.className='tk';th.className='th';tk.append(th);
