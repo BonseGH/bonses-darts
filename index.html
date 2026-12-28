@@ -442,7 +442,6 @@ function ydraw(){
   $('yscore').textContent=y.cpu?'You '+y.left+' · CPU '+y.cpu.left:y.left+' left';
   $('yvisit').textContent=y.showCpu?(y.cpu.bust?'Computer bust: 0 scored':'Computer scoring: '+y.cpu.visit):y.over?'Bust: 0 scored':'Scoring: '+(y.turn-y.left);
   $('yb').innerHTML=face+y.marks.map((p,i)=>'<g class="yd" transform="translate('+p[0]+','+p[1]+') rotate('+yend(p,i)+') scale('+ylen(p[2])+' 1)">'+dartArt()+'</g>').join('')
-    +(y.view?'<rect x="-200" y="'+(y.view[1]<-100?12:-200)+'" width="400" height="188" fill="#0b0d1f" opacity=".55" pointer-events="none"/>':'')
     +(y.aim?'<g transform="translate('+y.aim+') scale('+(y.view?.65:1)+')"><circle r="24" fill="#ffb02033" stroke="#ffb020" stroke-width="2"/><circle r="7" fill="#22c55e55" stroke="#22c55e" stroke-width="2"/><circle r="2" fill="#fff"/></g>':'');
   if(!y.aim)y.view=null;
   $('yb').setAttribute('viewBox',y.view?y.view[0]+' '+y.view[1]+' 260 260':'-200 -200 400 400');
