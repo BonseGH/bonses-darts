@@ -58,7 +58,7 @@ dialog{background:var(--field);color:var(--ink);border:1px solid var(--line);bor
 @keyframes burst{from{transform:translate(0,0)}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 @media(prefers-reduced-motion:reduce){.party b{animation:none}.party i{display:none}}
 #yb,#yt{display:block;width:100%}#yt{touch-action:none;user-select:none;background:var(--field);border-radius:14px;cursor:grab}
-#yb{touch-action:manipulation;cursor:crosshair}#yb .dart{filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 3px #000)}
+#yb{touch-action:none;user-select:none;cursor:crosshair}#ybw{position:relative}#yundo{position:absolute;right:0;bottom:0;z-index:3;width:48px;height:44px;margin:0;padding:0;display:grid;place-items:center;animation:none;border:2px solid transparent;border-radius:12px;background:linear-gradient(#1b1f47,#1b1f47) padding-box,linear-gradient(135deg,#a45cff,#1f7bff) border-box}#yb .dart{filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 3px #000)}
 #yscore{font-size:2.4rem;font-weight:800;text-align:center}#ymsg{text-align:center}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center;font-size:.85rem;margin:.6rem 0}.three div{background:var(--field);border-radius:10px;padding:.4rem}
 .title{margin:0 0 .5rem}.title svg{display:block;width:100%;max-width:19rem;margin:auto;font-family:Arial,sans-serif}
@@ -106,6 +106,15 @@ html::-webkit-scrollbar-button:single-button:vertical:increment{background:url("
 #game,#fin,#you,#hist{display:flex;flex-direction:column;min-height:calc(100vh - 2rem);min-height:calc(100dvh - 2rem)}#game{min-height:calc(100vh - .6rem);min-height:calc(100dvh - .6rem)}
 #play,#yplay{flex:1;display:flex;flex-direction:column}
 #nav,.nav,#game .nav{position:static;margin-top:auto}#nav button.quiet,.nav button.quiet{background:#1b1f47;border:1px solid #7c4dff}
+main:has(#yplay:not([hidden])){padding-top:.3rem;padding-bottom:.3rem}
+#you:has(#yplay:not([hidden])){min-height:calc(100vh - .6rem);min-height:calc(100dvh - .6rem)}
+#you:has(#yplay:not([hidden])) .title{margin:0}#you:has(#yplay:not([hidden])) .title svg{max-width:8rem}
+#yplay #yscore{font-size:1.5rem!important;line-height:1.2}#yplay #yvisit{font-size:1rem!important;line-height:1.2}
+#ybw{width:100%;max-width:39vh;max-width:39dvh;margin:.2rem auto 0}
+#yplay #ymsg{margin:.2rem 0;min-height:1.3rem;font-size:.85rem;line-height:1.3}
+#yt{height:25vh;height:25dvh;min-height:148px}
+#yplay .three{margin:.25rem 0;font-size:.75rem;line-height:1.25}#yplay .three div{padding:.15rem}
+#yplay .nav{padding:.2rem 0 0}#yplay .nav button{padding:.45rem}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/900.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/900-italic.css">
@@ -201,7 +210,7 @@ html::-webkit-scrollbar-button:single-button:vertical:increment{background:url("
 </div>
 <button id="ystart">Start game</button><button class="quiet" data-go="home">Back</button></div>
 <div id="yplay" hidden>
-<div id="yscore"></div><div id="yvisit" aria-live="polite" style="text-align:center;font-size:1.4rem;font-weight:800;color:#ffd23f"></div><svg id="yb" viewBox="-200 -200 400 400" role="img" aria-label="Dartboard: tap to aim"></svg><p id="ymsg" aria-live="polite"></p>
+<div id="yscore"></div><div id="yvisit" aria-live="polite" style="text-align:center;font-size:1.4rem;font-weight:800;color:#ffd23f"></div><div id="ybw"><svg id="yb" viewBox="-200 -200 400 400" role="img" aria-label="Dartboard: tap or drag to aim"></svg><button type="button" id="yundo" aria-label="Back to the full board" hidden><svg width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9L13 2V16Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button></div><p id="ymsg" aria-live="polite"></p>
 <svg id="yt" viewBox="0 0 300 250" aria-label="Throwing area"><rect x="136" y="20" width="28" height="210" rx="5" fill="#ffb02033"/><rect x="147" y="20" width="6" height="210" fill="#22c55e99"/><path d="M150 20V230" stroke="#fff" stroke-width=".8"/><circle cx="150" cy="70" r="15" fill="#6d4aff"/><path id="yfront" d="M30 64H270" stroke="#fff" stroke-width="2" stroke-dasharray="5 6"/><text x="30" y="57" fill="#fff" font-size="10" font-weight="700">PUSH PAST</text><path id="yback" d="M30 165H270" stroke="#fff" stroke-width="2" stroke-dasharray="5 6"/><text x="30" y="179" fill="#fff" font-size="10" font-weight="700">PULL BACK</text><polyline id="ytr" fill="none" stroke="#ffd23f" stroke-width="2"/></svg>
 <div class="three"><div>Line<br><b id="yl">-</b></div><div>Speed down<br><b id="ys">-</b></div><div>Smoothness<br><b id="ym">-</b></div></div>
 <div class="nav"><button id="ymenu">Main menu</button><button class="quiet" id="ynew">New game</button></div>
@@ -433,7 +442,11 @@ function ydraw(){
   $('yscore').textContent=y.cpu?'You '+y.left+' · CPU '+y.cpu.left:y.left+' left';
   $('yvisit').textContent=y.showCpu?(y.cpu.bust?'Computer bust: 0 scored':'Computer scoring: '+y.cpu.visit):y.over?'Bust: 0 scored':'Scoring: '+(y.turn-y.left);
   $('yb').innerHTML=face+y.marks.map((p,i)=>'<g class="yd" transform="translate('+p[0]+','+p[1]+') rotate('+yend(p,i)+') scale('+ylen(p[2])+' 1)">'+dartArt()+'</g>').join('')
-    +(y.aim?'<g transform="translate('+y.aim+')"><circle r="24" fill="#ffb02033" stroke="#ffb020" stroke-width="2"/><circle r="7" fill="#22c55e55" stroke="#22c55e" stroke-width="2"/><circle r="2" fill="#fff"/></g>':'');
+    +(y.view?'<rect x="-200" y="'+(y.view[1]<-100?12:-200)+'" width="400" height="188" fill="#0b0d1f" opacity=".55" pointer-events="none"/>':'')
+    +(y.aim?'<g transform="translate('+y.aim+') scale('+(y.view?.65:1)+')"><circle r="24" fill="#ffb02033" stroke="#ffb020" stroke-width="2"/><circle r="7" fill="#22c55e55" stroke="#22c55e" stroke-width="2"/><circle r="2" fill="#fff"/></g>':'');
+  if(!y.aim)y.view=null;
+  $('yb').setAttribute('viewBox',y.view?y.view[0]+' '+y.view[1]+' 260 260':'-200 -200 400 400');
+  $('yb').style.overflow=y.view?'hidden':'';$('yundo').hidden=!y.view;
 }
 function yfresh(){y.turn=y.left;y.darts=[];y.marks=[];y.aim=null;y.over=false;y.next=false;y.showCpu=false;ydraw();ymsg('Tap the board to aim.')}
 function yagain(){clearTimeout(partyT);$('yplay').hidden=true;$('ypick').hidden=false}
@@ -535,12 +548,33 @@ function ricochet(land,speed){
   return 'Clink off dart '+best.n+'! ';
 }$('ynew').onclick=yagain;$('ymenu').onclick=()=>$('ask').showModal();
 const pos=(el,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());return{x:p.x,y:p.y,t:e.timeStamp}};
-$('yb').onclick=e=>{
-  if(y.busy)return;
+let adrag=null;
+const onboard=(x,y)=>{const r=Math.hypot(x,y),k=r>199?199/r:1;return [x*k,y*k]};
+$('yb').onpointerdown=e=>{
+  if(y.busy||adrag||e.button>0)return;
   if(y.done||y.left==0){ystart();return}
   if(y.next||y.over||y.darts.length==3)yfresh();
-  const p=pos($('yb'),e);y.aim=[p.x,p.y];ydraw();ymsg('Now flick down and push back up below.');
+  const p=pos($('yb'),e);
+  adrag={id:e.pointerId,x:e.clientX,y:e.clientY,p,base:y.aim,moved:false};
+  $('yb').setPointerCapture(e.pointerId);
+  if(!y.view){y.aim=onboard(p.x,p.y);ydraw()}
 };
+$('yb').onpointermove=e=>{
+  if(!adrag||e.pointerId!=adrag.id)return;
+  if(Math.hypot(e.clientX-adrag.x,e.clientY-adrag.y)>6)adrag.moved=true;
+  if(!adrag.moved)return;
+  const p=pos($('yb'),e);
+  y.aim=y.view?onboard(adrag.base[0]+p.x-adrag.p.x,adrag.base[1]+p.y-adrag.p.y):onboard(p.x,p.y);ydraw();
+};
+$('yb').onpointerup=e=>{
+  if(!adrag||e.pointerId!=adrag.id)return;
+  const d=adrag;adrag=null;if(!y.aim)return;
+  if(!y.view)y.view=[Math.max(-70,Math.min(70,y.aim[0]))-130,y.aim[1]<=0?-200:-60];
+  else if(!d.moved)y.aim=onboard(d.p.x,d.p.y);
+  ydraw();ymsg('Drag to adjust, or swipe below to throw.');
+};
+$('yb').onpointercancel=()=>{if(!adrag)return;y.aim=adrag.base;adrag=null;ydraw()};
+$('yundo').onclick=()=>{adrag=null;y.aim=null;ydraw();ymsg('Tap the board to aim.')};
 $('yt').onpointerdown=e=>{if(y.busy){ymsg('Wait for the computer.');return}if(!y.aim){ymsg('Aim first: tap the board.');return}$('yt').setPointerCapture(e.pointerId);const s=pos($('yt'),e);if(Math.hypot(s.x-150,s.y-70)>30){ymsg('Start on the circle.');return}path=[s];$('ytr').setAttribute('points','');ylines()};
 $('yt').onpointermove=e=>{if(path){path.push(pos($('yt'),e));$('ytr').setAttribute('points',path.map(q=>q.x+','+q.y).join(' '));ylines()}};
 let popT;
