@@ -103,6 +103,9 @@ html::-webkit-scrollbar-button:single-button{display:block;height:26px;width:22p
 html::-webkit-scrollbar-button:single-button:vertical:decrement{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9 3L16 13H2Z' fill='white'/%3E%3C/svg%3E") center/10px no-repeat padding-box,linear-gradient(#1b1f47,#1b1f47) padding-box,linear-gradient(135deg,#a45cff,#1f7bff) border-box}
 html::-webkit-scrollbar-button:single-button:vertical:increment{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9 15L2 5H16Z' fill='white'/%3E%3C/svg%3E") center/10px no-repeat padding-box,linear-gradient(#1b1f47,#1b1f47) padding-box,linear-gradient(135deg,#a45cff,#1f7bff) border-box}
 .kb{width:48px;height:40px;flex:none;display:grid;place-items:center;margin:.8rem 0 0 auto;padding:0;animation:none;border:2px solid transparent;border-radius:12px;background:linear-gradient(#1b1f47,#1b1f47) padding-box,linear-gradient(135deg,#a45cff,#1f7bff) border-box;touch-action:manipulation}.kb[aria-pressed=true]{background:linear-gradient(135deg,#8b3dff,#1f6bff) padding-box,linear-gradient(135deg,#a45cff,#1f7bff) border-box}#game .kb{margin:.3rem 0 0;height:auto}
+#game,#fin,#you,#hist{display:flex;flex-direction:column;min-height:calc(100vh - 2rem);min-height:calc(100dvh - 2rem)}#game{min-height:calc(100vh - .6rem);min-height:calc(100dvh - .6rem)}
+#play,#yplay{flex:1;display:flex;flex-direction:column}
+#nav,.nav,#game .nav{position:static;margin-top:auto}#nav button.quiet,.nav button.quiet{background:#1b1f47;border:1px solid #7c4dff}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/900.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/900-italic.css">
@@ -590,7 +593,8 @@ $('yt').onpointerup=e=>{
   const off=Math.max(0,Math.abs(lean)-3),dx=off?Math.sign(lean)*Math.min(150,12+off*5):0;
   const dy=speed>443?-Math.min(100,(speed-443)*.18):speed<343?Math.min(100,(343-speed)*.39):0;
   const sc=Math.max(0,(jerk(down)+jerk(up))/2-.38)*65,a=Math.random()*6.283;
-  const land=[y.aim[0]+dx+Math.cos(a)*sc,y.aim[1]+dy+Math.sin(a)*sc];
+  const ease=e.pointerType=='mouse'?1:.5;
+  const land=[y.aim[0]+(dx+Math.cos(a)*sc)*ease,y.aim[1]+(dy+Math.sin(a)*sc)*ease];
   $('yl').textContent=!off?'On the green':(off<6?'Slightly ':'Well ')+(dx<0?'left':'right');
   $('ys').textContent=dy<0?'Too fast':dy>0?'Too slow':'Good';
   $('ym').textContent=sc==0?'Smooth':sc<15?'A bit jerky':'Jerky';
